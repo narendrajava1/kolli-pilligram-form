@@ -1,8 +1,8 @@
-/* Single Mivaan service worker: one profile storage key, two internal field matchers, one guarded flow. */
+/* Single Kolli service worker: one profile storage key, two internal field matchers, one guarded flow. */
 import { fillPage } from './govinda/filler.js';
 import { pageMode } from './govinda/shared.js';
 import { fillBookingForm } from './mivaan-legacy-engine.js';
-import { clickMivaanStep } from './mivaan-flow-step.js';
+import { clickKolliStep } from './mivaan-flow-step.js';
 import { acquire, release } from './fill-lock.js';
 
 const allowed=url=>{try{const u=new URL(url);return u.protocol==='https:'&&['ttdevasthanams.ap.gov.in','tirupatibalaji.ap.gov.in'].some(h=>u.hostname===h||u.hostname.endsWith('.'+h));}catch{return false;}};
@@ -18,7 +18,7 @@ const toPeople=p=>(p.pilgrims||[]).filter(x=>x&&[x.name,x.age,x.idNumber].some(y
  selected:true
 }));
 const contact=p=>({email:p.email||'',mobile:p.mobile||'',city:p.city||'',state:p.state||'',country:p.country||'',pincode:p.pin||p.pincode||'',gothram:p.gothram||'',doorNo:p.doorNo||'',street:p.street||'',district:p.district||''});
-async function fillMivaan(tabId,profile){
+async function fillKolli(tabId,profile){
  let filled=0,engine='advanced',issues='';
  const all=toPeople(profile);
  let groupState=null;
@@ -50,21 +50,21 @@ async function fillMivaan(tabId,profile){
      else if((out?.failed||[]).some(x=>x.type==='document'))issues+=' Senior Citizen: the page did not accept the document file; attach it manually.';
    }
  }catch(e){issues='';}
- if(filled) return {filled,engine,message:`Filled with Mivaan service-aware autofill.${issues}`};
+ if(filled) return {filled,engine,message:`Filled with Kolli service-aware autofill.${issues}`};
  engine='fallback';
  try{
    let results=await chrome.scripting.executeScript({target:{tabId,frameIds:[0]},func:fillBookingForm,args:[profile,false]});
    filled=results.reduce((n,r)=>n+(r.result?.filled||0),0);
    if(!filled){results=await chrome.scripting.executeScript({target:{tabId,allFrames:true},func:fillBookingForm,args:[profile,false]});filled=results.reduce((n,r)=>n+(r.result?.filled||0),0);}
   if(!filled){
-     // Mivaan's fill routine is optimized for forms that mount after route changes.
+     // Kolli's fill routine is optimized for forms that mount after route changes.
      // A short retry handles a late React mount without clicking any page controls.
      await new Promise(resolve=>setTimeout(resolve,450));
      results=await chrome.scripting.executeScript({target:{tabId,frameIds:[0]},func:fillBookingForm,args:[profile,false]});
      filled=results.reduce((n,r)=>n+(r.result?.filled||0),0);
    }
  }catch(e){return {filled:0,engine,message:'booking form not detected or page blocked automation. '+String(e.message||'')};}
- return {filled,engine,message:filled?`Filled using Mivaan's Mivaan-compatible fast matcher.`:'No matching pilgrim form was detected. Check the booking type and wait for the form to load.'};
+ return {filled,engine,message:filled?`Filled using Kolli's Kolli-compatible fast matcher.`:'No matching pilgrim form was detected. Check the booking type and wait for the form to load.'};
 }
 // The saved profile for this page's booking type: keep the selected one if it fits, else the last-used (or first) that does.
 async function bestProfile(url){
@@ -91,22 +91,22 @@ async function flowGet(tabId){return (await chrome.storage.session.get(stateKey(
 async function flowSet(tabId,entry){await chrome.storage.session.set({[stateKey(tabId)]:entry});}
 async function flowStop(tabId){await chrome.storage.session.remove(stateKey(tabId));}
 async function flowStep(tabId){
- if(runLocks.has(tabId))return {action:'hold',reason:'Mivaan is processing this page.'};
+ if(runLocks.has(tabId))return {action:'hold',reason:'Kolli is processing this page.'};
  runLocks.add(tabId);
  try{
   const flow=await flowGet(tabId);
-  if(!flow)return {action:'stop',reason:'No active Mivaan flow.'};
-  if(timestamp()-(flow.begun||flow.started)>900000||timestamp()-flow.started>180000||(flow.steps||0)>=8||(flow.checks||0)>=120){await flowStop(tabId);return {action:'stop',reason:'Mivaan flow reached its time or step limit.'};}
+  if(!flow)return {action:'stop',reason:'No active Kolli flow.'};
+  if(timestamp()-(flow.begun||flow.started)>900000||timestamp()-flow.started>180000||(flow.steps||0)>=8||(flow.checks||0)>=120){await flowStop(tabId);return {action:'stop',reason:'Kolli flow reached its time or step limit.'};}
   const tab=await chrome.tabs.get(tabId).catch(()=>null);
   if(!tab||!allowed(tab.url||'')){await flowStop(tabId);return {action:'stop',reason:'Outside the supported booking page.'};}
   // After Submit / Pay Now the flow only waits (max 45 s) for the payment page or a Retry popup.
-  if(flow.submitted&&timestamp()-flow.submitted>45000){await flowStop(tabId);chrome.tabs.sendMessage(tabId,{type:'Mivaan_DISARM'}).catch(()=>{});return {action:'stop',reason:'Submitted; waiting period over.'};}
+  if(flow.submitted&&timestamp()-flow.submitted>45000){await flowStop(tabId);chrome.tabs.sendMessage(tabId,{type:'Kolli_DISARM'}).catch(()=>{});return {action:'stop',reason:'Submitted; waiting period over.'};}
   flow.checks=(flow.checks||0)+1;
   await flowSet(tabId,flow);
   // React can change the entire booking form without changing the page URL.
   // Keep the on-page watcher armed until a payment action or an explicit stop.
-  chrome.tabs.sendMessage(tabId,{type:'Mivaan_ARM'}).catch(()=>{});
-  const response=await chrome.scripting.executeScript({target:{tabId,frameIds:[0]},world:'MAIN',func:clickMivaanStep,args:[{flowId:flow.id,afterSubmit:!!flow.submitted,waitMs:flow.steps===0?1500:750}]}).catch(()=>null);
+  chrome.tabs.sendMessage(tabId,{type:'Kolli_ARM'}).catch(()=>{});
+  const response=await chrome.scripting.executeScript({target:{tabId,frameIds:[0]},world:'MAIN',func:clickKolliStep,args:[{flowId:flow.id,afterSubmit:!!flow.submitted,waitMs:flow.steps===0?1500:750}]}).catch(()=>null);
   if(!response)return {action:'hold',reason:'booking page navigated while continuing; checking after the next page loads.'};
   const r=response[0]?.result||{action:'hold',reason:'No response from booking page.'};
   if(r.action==='manual'){
@@ -125,13 +125,13 @@ async function flowStep(tabId){
     // selected profile before the next Submit. Empty required fields are caught by the audit, not submitted.
     try{
       const prof=await bestProfile(tab.url);
-      if(prof&&acquire(tabId)){try{await new Promise(res=>setTimeout(res,600));await fillMivaan(tabId,prof);}finally{release(tabId);}}
+      if(prof&&acquire(tabId)){try{await new Promise(res=>setTimeout(res,600));await fillKolli(tabId,prof);}finally{release(tabId);}}
     }catch{}
     flow.submitted=timestamp();flow.steps=Math.max(0,(flow.steps||0)-1);
     await flowSet(tabId,flow);
   }else if(r.action==='stop'){
     await flowStop(tabId);
-    chrome.tabs.sendMessage(tabId,{type:'Mivaan_DISARM'}).catch(()=>{});
+    chrome.tabs.sendMessage(tabId,{type:'Kolli_DISARM'}).catch(()=>{});
   }
   // No on-page popups: nothing is shown on the booking page.
   return r;
@@ -142,8 +142,8 @@ async function start({tabId,profile,proceed}){
  const tab=await chrome.tabs.get(tabId);
  if(!allowed(tab?.url||''))return {ok:false,message:'Open an official the booking site booking page first.'};
  const routeMode=pageMode(tab.url,profile?.serviceType);
- if(routeMode && routeMode!==profile?.serviceType)return {ok:false,message:`This booking page is ${routeMode}, but your selected Mivaan profile is ${profile?.serviceType||'unspecified'}. Choose a matching booking profile.`};
- if(!profile||!Array.isArray(profile.pilgrims))return {ok:false,message:'Invalid Mivaan profile.'};
+ if(routeMode && routeMode!==profile?.serviceType)return {ok:false,message:`This booking page is ${routeMode}, but your selected Kolli profile is ${profile?.serviceType||'unspecified'}. Choose a matching booking profile.`};
+ if(!profile||!Array.isArray(profile.pilgrims))return {ok:false,message:'Invalid Kolli profile.'};
  const badId=profile.pilgrims.findIndex(g=>/aadhaar/i.test(g?.idType||'') && String(g?.idNumber||'').trim() && !/^\d{12}$/.test(String(g.idNumber).trim()));
  if(badId>=0)return {ok:false,message:`Pilgrim ${badId+1}: Aadhaar number must contain exactly 12 digits.`};
  if(profile.mobile && !/^\d{10}$/.test(String(profile.mobile).trim()))return {ok:false,message:'Mobile number must contain exactly 10 digits.'};
@@ -152,11 +152,11 @@ async function start({tabId,profile,proceed}){
  if(badAge>=0)return {ok:false,message:`Pilgrim ${badAge+1}: valid age allowed to book is 12 to 120.`};
  const ids=profile.pilgrims.map(g=>String(g?.idNumber||'').replace(/[\s-]/g,'').toUpperCase()).filter(Boolean);
  if(new Set(ids).size!==ids.length)return {ok:false,message:'Two pilgrims have the same ID number. Fix it in Profiles & services.'};
- if(!acquire(tabId))return {ok:false,message:'Mivaan is already filling this tab.'};
+ if(!acquire(tabId))return {ok:false,message:'Kolli is already filling this tab.'};
  try{
   await flowStop(tabId); // Old flow is never inherited by a fresh user action.
-  chrome.tabs.sendMessage(tabId,{type:'Mivaan_DISARM'}).catch(()=>{});
-  const r=await fillMivaan(tabId,profile);
+  chrome.tabs.sendMessage(tabId,{type:'Kolli_DISARM'}).catch(()=>{});
+  const r=await fillKolli(tabId,profile);
   // Arm only after filling: otherwise a page update during autofill could trigger Continue early.
   if(proceed){
    let reviewOnly=false;
@@ -166,7 +166,7 @@ async function start({tabId,profile,proceed}){
     r.message='Review page detected: nothing left to fill, submitting / paying to go to the payment page.';
    }
    await flowSet(tabId,{id:crypto.randomUUID(),begun:timestamp(),started:timestamp(),steps:0,checks:0});
-   chrome.tabs.sendMessage(tabId,{type:'Mivaan_ARM'}).catch(()=>{});
+   chrome.tabs.sendMessage(tabId,{type:'Kolli_ARM'}).catch(()=>{});
   }
   if(!proceed)return {ok:true,filled:r.filled,message:r.message};
   const next=await flowStep(tabId);
@@ -175,22 +175,22 @@ async function start({tabId,profile,proceed}){
 }
 
 chrome.runtime.onMessage.addListener((message,sender,reply)=>{
- if(!message||!['Mivaan_FILL','Mivaan_FILL_ACTIVE','Mivaan_RESUME','Mivaan_PAGE_READY'].includes(message.type))return;
+ if(!message||!['Kolli_FILL','Kolli_FILL_ACTIVE','Kolli_RESUME','Kolli_PAGE_READY'].includes(message.type))return;
  (async()=>{
-  if(message.type==='Mivaan_RESUME'||message.type==='Mivaan_PAGE_READY'){
+  if(message.type==='Kolli_RESUME'||message.type==='Kolli_PAGE_READY'){
     if(!Number.isInteger(sender.tab?.id))return {ok:false,message:'Missing the booking site tab.'};
     const flow=await flowGet(sender.tab.id);
-    if(!flow)return {ok:true,action:'idle',message:'Mivaan Auto Continue is not active.'};
+    if(!flow)return {ok:true,action:'idle',message:'Kolli Auto Continue is not active.'};
     const r=await flowStep(sender.tab.id);return {ok:true,message:r.reason,action:r.action};
   }
-  const tabId=message.type==='Mivaan_FILL_ACTIVE'?sender.tab?.id:message.tabId;
+  const tabId=message.type==='Kolli_FILL_ACTIVE'?sender.tab?.id:message.tabId;
   if(!Number.isInteger(tabId))return {ok:false,message:'No active the booking site tab.'};
-  if(message.type==='Mivaan_FILL'&&sender.id!==chrome.runtime.id)return {ok:false,message:'Unauthorized sender.'};
+  if(message.type==='Kolli_FILL'&&sender.id!==chrome.runtime.id)return {ok:false,message:'Unauthorized sender.'};
   let profile=message.profile;
-  if(message.type==='Mivaan_FILL_ACTIVE'){
+  if(message.type==='Kolli_FILL_ACTIVE'){
     profile=await bestProfile(sender.tab?.url||'');
   }
-  return await start({tabId,profile,proceed:message.type==='Mivaan_FILL'?!!message.proceed:false});
+  return await start({tabId,profile,proceed:message.type==='Kolli_FILL'?!!message.proceed:false});
  })().then(reply,e=>reply({ok:false,message:String(e.message||e)}));return true;
 });
 // When the official portal navigates to another document, resume the short-lived explicit flow.
@@ -202,5 +202,5 @@ chrome.tabs.onUpdated.addListener((tabId,change,tab)=>{
 chrome.tabs.onRemoved.addListener(tabId=>{flowStop(tabId).catch(()=>{});chrome.storage.session.remove(groupKey(tabId)).catch(()=>{});});
 chrome.commands.onCommand.addListener(async(command,tab)=>{
  if(command!=='fill-page'||!tab?.id)return;
- try{const p=await bestProfile(tab.url||'');if(p)await start({tabId:tab.id,profile:p,proceed:false});}catch(e){console.error('Mivaan keyboard fill:',e);}
+ try{const p=await bestProfile(tab.url||'');if(p)await start({tabId:tab.id,profile:p,proceed:false});}catch(e){console.error('Kolli keyboard fill:',e);}
 });

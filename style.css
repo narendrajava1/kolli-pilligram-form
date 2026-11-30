@@ -294,7 +294,7 @@ body.options{
 body.options, body.options input, body.options select, body.options button, body.options label { font-family: Calibri, Arial, sans-serif !important; }
 #profileName { min-width: 150px; }
 #profileNameEdit { min-width: 140px; }
-/* Mivaan 5.1 Profile Studio */
+/* Kolli 5.1 Profile Studio */
 .options .version{font:600 13px/1 sans-serif;background:#f8e4ae;color:#744725;border-radius:12px;padding:4px 7px;vertical-align:middle}
 .options .inlinebutton{border:1px solid #b77433;background:#fff9e9;border-radius:8px;color:#744015;padding:6px 11px;font-weight:700;cursor:pointer}
 .options .panel-help{margin:8px 20px 14px;color:#77614b;font:13px/1.5 'Segoe UI',Arial,sans-serif}
@@ -324,7 +324,7 @@ body.options, body.options input, body.options select, body.options button, body
 .popup .quick-tools button{border:1px solid #b8864e;border-radius:7px;background:#fff8e7;padding:6px 9px;color:#73461c;font:700 11px Calibri,Arial,sans-serif;cursor:pointer}
 .popup .result{white-space:normal;line-height:1.3}
 
-/* Unified Mivaan additional fields */
+/* Unified Kolli additional fields */
 .options .mivaan-extras{margin:9px 0 12px;border:1px solid #d7bf94;background:#fffdf8;padding:10px;border-radius:10px}
 .options .mivaan-extras summary{font-weight:700;color:#7c4c23;cursor:pointer}
 .options .mivaan-extras .pilgrim-grid{margin:13px 0 8px}

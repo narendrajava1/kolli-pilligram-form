@@ -49,7 +49,7 @@ const inFlight = new Map(); // tab id -> the running fill's promise
 function fillOnce(tab) {
   let p = inFlight.get(tab.id);
   if (p) return p;
-  if (!acquire(tab.id)) return Promise.reject(new Error('Another Mivaan fill is running on this tab. Wait for it to finish.'));
+  if (!acquire(tab.id)) return Promise.reject(new Error('Another Kolli fill is running on this tab. Wait for it to finish.'));
   p = runFill(tab).finally(() => { release(tab.id); if (inFlight.get(tab.id) === p) inFlight.delete(tab.id); });
   inFlight.set(tab.id, p);
   return p;

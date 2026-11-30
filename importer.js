@@ -1,4 +1,4 @@
-/* Mivaan Profile Import: locally parses TXT, CSV, TSV, XLSX and Classic JSON.
+/* Kolli Profile Import: locally parses TXT, CSV, TSV, XLSX and Classic JSON.
    Excel support uses bundled JSZip (MIT/GPLv3 licensed), never a network CDN. */
 const FIELDS = {
   profile: ['profile','profilename','family','familyname','groupname','batch','batchname'],
@@ -180,14 +180,14 @@ export async function parseImportFile(file){
      return cleanProfile({name:fam.name||`Family ${i+1}`,serviceType:fam.mode||source.settings?.mode||'darshan',...c,pin:c.pincode,pilgrims:members},i);
    });
    if(!profiles.length)throw Error('The Advanced backup contains no families to import.');
-   return {profiles,warnings:[],format:'Advanced JSON (converted to unified Mivaan)'};
+   return {profiles,warnings:[],format:'Advanced JSON (converted to unified Kolli)'};
   }
-  if(!Array.isArray(source?.profiles)||!source.profiles.length)throw Error('This is not an Mivaan/Classic JSON backup with profiles.');
+  if(!Array.isArray(source?.profiles)||!source.profiles.length)throw Error('This is not an Kolli/Classic JSON backup with profiles.');
   const profiles=source.profiles.slice(0,250).map(cleanProfile);
-  return {profiles,warnings:source.profiles.length>250?['Only 250 profiles were imported.']:[],format:'Mivaan JSON'};
+  return {profiles,warnings:source.profiles.length>250?['Only 250 profiles were imported.']:[],format:'Kolli JSON'};
  }
  if(ext==='xlsx')return {...groupObjects(rowsToObjects(await xlsxRows(await file.arrayBuffer()))),format:'Excel XLSX'};
- if(!['txt','csv','tsv'].includes(ext))throw Error('Supported files: .txt, .csv, .tsv, .xlsx and Mivaan .json.');
+ if(!['txt','csv','tsv'].includes(ext))throw Error('Supported files: .txt, .csv, .tsv, .xlsx and Kolli .json.');
  const content=(await file.text()).replace(/^\uFEFF/,'');
  if(!content.trim())throw Error('The file is empty.');
  const blocks=keyedText(content);

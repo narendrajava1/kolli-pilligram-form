@@ -1,7 +1,7 @@
-/* Mivaan: quick Continue + Review Details Submit (straight to payment page), with guarded navigation.
+/* Kolli: quick Continue + Review Details Submit (straight to payment page), with guarded navigation.
  * Self-contained: Chrome injects the exported function into the page's MAIN world.
  */
-export async function clickMivaanStep({flowId, waitMs = 1200, afterSubmit = false}) {
+export async function clickKolliStep({flowId, waitMs = 1200, afterSubmit = false}) {
   const norm = value => String(value ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
   const text = el => norm(el.innerText || el.textContent || el.value || el.getAttribute?.('aria-label') || el.title || '');
   const visible = el => {
@@ -17,7 +17,7 @@ export async function clickMivaanStep({flowId, waitMs = 1200, afterSubmit = fals
   if (window !== window.top) return result('stop','Embedded payment/booking frame requires manual action.');
 
   const controls = () => [...document.querySelectorAll('button,input[type="button"],input[type="submit"],a[href],[role="button"]')].filter(visible);
-  // These labels correspond to Mivaan's working Continue/review/payment-navigation cases.
+  // These labels correspond to Kolli's working Continue/review/payment-navigation cases.
   const next = /^(?:continue|continue booking|continue to booking|continue to review|continue and proceed|confirm and continue|proceed|proceed further|proceed to next|proceed to next step|proceed to review|proceed and continue|next|next step|go to next|review|review details|continue to next step|continue to checkout|checkout|continue with booking|go to review|proceed to checkout|continue to payment|go to payment|proceed to payment|proceed payment|payment options|proceed for payment)$/i;
   // the booking site has no Pay Now button: the Review Details page ends with Submit, which opens the payment page.
   const submit = /^(?:submit|submit details|submit booking|submit booking details|submit and continue|submit & continue|submit and proceed|submit & proceed|pay now(?:\s*(?:\([^)]*\)|₹\s*[\d,.]+))?|pay now (?:and|&) (?:continue|proceed)|pay (?:and|&) (?:continue|proceed)|pay amount|pay online|proceed to pay(?: now)?|make payment)$/i;
@@ -25,7 +25,7 @@ export async function clickMivaanStep({flowId, waitMs = 1200, afterSubmit = fals
   const reviewSelector = 'button[class*="ReviewDetails_desktopPaynowButton__"], button[class*="ReviewDetails_"][class*="ubmit"]';
   const forbidden = /cancel|delete|logout|go back|complete payment|confirm payment|place order|submit payment|debit|bank|authenticate|transfer|verify otp|confirm booking|donate|make donation|submit application|final submit/i;
   const challenges = /captcha|otp|one.?time.?password|verification.?code|security.?code|2fa|mfa/i;
-  // Mivaan0 compatibility: the older field matcher intentionally did NOT use
+  // Kolli0 compatibility: the older field matcher intentionally did NOT use
   // :invalid on the booking site React name inputs. Some pages publish a slash-wrapped
   // JavaScript regex as an HTML pattern (e.g. pattern="/^[a-zA-Z ]*$/").
   // That pattern rejects ordinary names according to checkValidity(), even
@@ -130,7 +130,7 @@ export async function clickMivaanStep({flowId, waitMs = 1200, afterSubmit = fals
     return errors.slice(0,3).join(' ') + (errors.length > 3 ? ` (+${errors.length-3} more fields)` : '');
   };
 
-  // Darshan DATE / SLOT TIMING selection is always manual: Mivaan never clicks on that page.
+  // Darshan DATE / SLOT TIMING selection is always manual: Kolli never clicks on that page.
   // It waits silently and carries on automatically from the next page once you press Continue yourself.
   const slotPageText = /select\s+(?:a\s+|the\s+|your\s+|preferred\s+)?(?:darshan\s+)?(?:date|slot|time)|slot\s*timings?|time\s*slots?|available\s+slots?|choose\s+(?:a\s+|the\s+)?(?:date|slot|time)|date\s*(?:&|and)\s*(?:slot|time)/i;
   const slotPath = /slot|calendar|select-?date|darshan-?date/i;

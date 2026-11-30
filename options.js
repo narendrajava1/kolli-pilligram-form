@@ -27,7 +27,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 async function init(){
   data=await chrome.storage.local.get({
-    profiles:[{name:'Mivaan',serviceType:'darshan',email:'',mobile:'',city:'',state:'',country:'India',pin:'',gothram:'',pilgrims:[blank()]}],
+    profiles:[{name:'Kolli',serviceType:'darshan',email:'',mobile:'',city:'',state:'',country:'India',pin:'',gothram:'',pilgrims:[blank()]}],
     selected:0
   });
   if(!Array.isArray(data.profiles)) data.profiles=[];
@@ -291,9 +291,9 @@ $('serviceType').onchange=()=>{current();render();};
 
 $('export').onclick=()=>{
  current();
- const blob=new Blob([JSON.stringify({format:'Mivaan Backup',version:2,exportedAt:new Date().toISOString(),profiles:data.profiles,selected:data.selected},null,2)],{type:'application/json'});
+ const blob=new Blob([JSON.stringify({format:'Kolli Backup',version:2,exportedAt:new Date().toISOString(),profiles:data.profiles,selected:data.selected},null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='Mivaan-profiles.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+ a.href=url;a.download='Kolli-profiles.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
 };
 let preview=null;
 function importStatus(message,bad=false){$('importStatus').textContent=message;$('importStatus').classList.toggle('error',bad);}
@@ -329,7 +329,7 @@ $('chooseImport').onclick=()=>$('importFile').click();
 $('csvTemplate').onclick=()=>{
  const csv='Profile Name,Booking Type,Full Name,Age,Gender,ID Type,ID Number,Email,Mobile,City,State,Country,PIN\r\nFamily 1,Darshan,Sample Name,35,Male,Aadhaar Card,,sample@example.com,,Tirupati,Andhra Pradesh,India,\r\n';
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='Mivaan-import-template.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+ a.href=url;a.download='Kolli-import-template.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
 };
 $('import').onclick=()=>$('importFile').click();
 $('importFile').onchange=e=>{pickFile(e.target.files[0]);e.target.value='';};
@@ -340,7 +340,7 @@ $('cancelImport').onclick=()=>{preview=null;$('applyImport').disabled=true;$('ca
 $('applyImport').onclick=async()=>{
  if(!preview)return;
  const method=$('importPolicy').value;
- if(method==='replace'&&!confirm('Replace ALL saved Mivaan profiles with imported profiles? This cannot be undone without a backup.'))return;
+ if(method==='replace'&&!confirm('Replace ALL saved Kolli profiles with imported profiles? This cannot be undone without a backup.'))return;
  current();
  const previousCount=data.profiles.length;
  const updated=mergeImported(data.profiles,preview.profiles,method);
@@ -349,7 +349,7 @@ $('applyImport').onclick=async()=>{
  await chrome.storage.local.set(data);
  const count=preview.profiles.length;
  preview=null;$('applyImport').disabled=true;$('cancelImport').disabled=true;$('importPreview').replaceChildren();
- render();importStatus(`${count} profiles imported successfully. All imported profiles are now available from the same Mivaan popup.`);
+ render();importStatus(`${count} profiles imported successfully. All imported profiles are now available from the same Kolli popup.`);
 };
 init();
 

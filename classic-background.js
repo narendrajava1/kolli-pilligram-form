@@ -22,7 +22,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (sender.id !== chrome.runtime.id || !Number.isInteger(message.tabId)) return;
-  if (!acquire(message.tabId)) { sendResponse({ok:false,message:'Another Mivaan fill is running on this tab. Wait for it to finish.'}); return; }
+  if (!acquire(message.tabId)) { sendResponse({ok:false,message:'Another Kolli fill is running on this tab. Wait for it to finish.'}); return; }
   (async () => {
     try {
       // Fast path: the booking site booking forms are normally rendered in the top frame.
@@ -108,7 +108,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ok:true,filled,continued:false});
       }
     } catch (e) {
-      console.error("Mivaan fill error:", e);
+      console.error("Kolli fill error:", e);
       sendResponse({ok:false, message:"Chrome could not access this page. Reload the booking page and try again."});
     } finally { release(message.tabId); }
   })();

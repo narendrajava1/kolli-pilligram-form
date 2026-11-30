@@ -1,4 +1,4 @@
-/* Older field matcher retained inside Mivaan as a fallback; no second profile store. */
+/* Older field matcher retained inside Kolli as a fallback; no second profile store. */
 export async function fillBookingForm(profile, continueMode) {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const norm = v => String(v ?? "")

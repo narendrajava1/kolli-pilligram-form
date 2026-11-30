@@ -1,9 +1,9 @@
-// Mivaan unified popup: one source of profiles. The old Classic/Advanced toggle has been retired.
+// Kolli unified popup: one source of profiles. The old Classic/Advanced toggle has been retired.
 const $=id=>document.getElementById(id);
 const validTtd=url=>{try{const u=new URL(url);return u.protocol==='https:'&&['ttdevasthanams.ap.gov.in','tirupatibalaji.ap.gov.in'].some(h=>u.hostname===h||u.hostname.endsWith('.'+h));}catch{return false;}};
 const names={darshan:'Darshan / Special Entry',srivani:'Srivani',arjitha:'Arjitha / Virtual Seva',accommodation:'Accommodation',pld:'Senior Citizen',agp:'Angapradakshinam',seva:'Srivari Seva',group:'Group Srivari Seva'};
 const blank=()=>({name:'',age:'',gender:'',idType:'Aadhaar Card',idNumber:''});
-const fallback={name:'Mivaan',serviceType:'darshan',pilgrims:[blank()]};
+const fallback={name:'Kolli',serviceType:'darshan',pilgrims:[blank()]};
 let profiles=[];let tabUrl='';let busy=false;let lastNote='';
 // Same the booking site route rules as the worker (govinda/shared.js pageMode): which booking type does this page belong to?
 function pageType(url,current){
@@ -62,16 +62,16 @@ async function init(){
  buildOptions(idx);refresh();
 }
 $('profile').addEventListener('change',async()=>{lastNote='';refresh();await remember(sel());});
-async function fill(proceed){const i=sel();const profile=profiles[i];if(!profile)return status('Select an Mivaan profile.',true);
+async function fill(proceed){const i=sel();const profile=profiles[i];if(!profile)return status('Select an Kolli profile.',true);
  if(!fits(profile))return status(`This page is ${names[pageKind()]}, but “${profile.name||'this profile'}” is for ${typeName(profile)}. Choose a profile for ${names[pageKind()]}.`,true);
  const missing=(profile.pilgrims||[]).findIndex(p=>(p.name||p.idNumber)&&(!p.name||!p.age||!p.gender));if(missing>=0)return status(`Pilgrim ${missing+1}: enter name, age and gender in Profiles first.`,true);
  const aadhaar=(profile.pilgrims||[]).findIndex(p=>/aadhaar/i.test(p.idType||'')&&p.idNumber&&!/^\d{12}$/.test(String(p.idNumber).trim()));if(aadhaar>=0)return status(`Pilgrim ${aadhaar+1}: Aadhaar needs exactly 12 digits.`,true);
  const mobile=String(profile.mobile||'').trim();if(mobile&&!/^\d{10}$/.test(mobile))return status('Mobile number must contain exactly 10 digits.',true);
  const [tab]=await chrome.tabs.query({active:true,currentWindow:true});if(!tab?.id||!validTtd(tab.url))return status('Open a supported booking page before filling.',true);
  await remember(i);status('Filling selected profile. Checking booking form…');busy=true;refresh();
- try{const r=await chrome.runtime.sendMessage({type:'Mivaan_FILL',tabId:tab.id,profile,proceed});status(r?.ok?`${r.message||'Mivaan completed.'}${r.filled?` Filled ${r.filled} pilgrim/field entries.`:''}`:r?.message||'Unable to fill this page.',!r?.ok);
+ try{const r=await chrome.runtime.sendMessage({type:'Kolli_FILL',tabId:tab.id,profile,proceed});status(r?.ok?`${r.message||'Kolli completed.'}${r.filled?` Filled ${r.filled} pilgrim/field entries.`:''}`:r?.message||'Unable to fill this page.',!r?.ok);
   // Success: get out of the way so the booking page is visible. Errors stay open so the message can be read.
-  if(r?.ok){setTimeout(()=>window.close(),300);return;}}catch(e){status(e.message||'Mivaan failed to contact the page.',true);}finally{busy=false;refresh();}
+  if(r?.ok){setTimeout(()=>window.close(),300);return;}}catch(e){status(e.message||'Kolli failed to contact the page.',true);}finally{busy=false;refresh();}
 }
 $('fillOnly').onclick=()=>fill(false);$('fillContinue').onclick=()=>fill(true);
 $('profiles').onclick=()=>chrome.runtime.openOptionsPage();
