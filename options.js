@@ -289,11 +289,31 @@ $('profileTiles').addEventListener('click',e=>{
 $('serviceType').onchange=()=>{current();render();};
 
 
+const safeFileName=value=>String(value||'profile').trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase()||'profile';
+const downloadBlob=(blob,name)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);};
+
 $('export').onclick=()=>{
  current();
  const blob=new Blob([JSON.stringify({format:'Kolli Backup',version:2,exportedAt:new Date().toISOString(),profiles:data.profiles,selected:data.selected},null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='Kolli-profiles.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+ downloadBlob(blob,'Kolli-profiles.json');
+};
+$('exportCurrent').onclick=()=>{
+ const p=current();if(!p)return;
+ const blob=new Blob([JSON.stringify({format:'Kolli Profile',version:2,exportedAt:new Date().toISOString(),profile:p},null,2)],{type:'application/json'});
+ downloadBlob(blob,`${safeFileName(p.name)}-${safeFileName(p.serviceType)}.json`);
+};
+$('exportProfilesZip').onclick=async()=>{
+ current();
+ if(!window.JSZip)return alert('ZIP export library could not be loaded.');
+ const zip=new JSZip();
+ const used={};
+ data.profiles.forEach((p,i)=>{
+  let base=safeFileName(p.name||`profile-${i+1}`);
+  if(used[base])base=`${base}-${i+1}`;used[base]=true;
+  zip.file(`${base}.json`,JSON.stringify({format:'Kolli Profile',version:2,exportedAt:new Date().toISOString(),profile:p},null,2));
+ });
+ const blob=await zip.generateAsync({type:'blob'});
+ downloadBlob(blob,'Kolli-individual-profiles.zip');
 };
 let preview=null;
 function importStatus(message,bad=false){$('importStatus').textContent=message;$('importStatus').classList.toggle('error',bad);}
