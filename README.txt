@@ -13,4 +13,4 @@ Important
 * Booking availability is decided by the website. No booking is guaranteed.
 
 Install: chrome://extensions -> Developer mode -> Load unpacked -> select this folder.
-Support: mirosupport9@gmail.com
+
