@@ -1,0 +1,38 @@
+{
+   "action": {
+      "default_popup": "popup.html",
+      "default_title": "Mivaan Pilgrim Form"
+   },
+   "background": {
+      "service_worker": "background.js",
+      "type": "module"
+   },
+   "commands": {
+      "fill-page": {
+         "description": "Mivaan autofill selected profile",
+         "suggested_key": {
+            "default": "Alt+A"
+         }
+      }
+   },
+   "content_scripts": [ {
+      "js": [ "mivaan-onpage.js" ],
+      "matches": [ "https://ttdevasthanams.ap.gov.in/*", "https://*.ttdevasthanams.ap.gov.in/*", "https://tirupatibalaji.ap.gov.in/*", "https://*.tirupatibalaji.ap.gov.in/*" ],
+      "run_at": "document_idle"
+   } ],
+   "description": "Save your family's details once and fill online booking forms in one click. Optional Auto Continue stops at payment.",
+   "host_permissions": [ "https://ttdevasthanams.ap.gov.in/*", "https://*.ttdevasthanams.ap.gov.in/*", "https://tirupatibalaji.ap.gov.in/*", "https://*.tirupatibalaji.ap.gov.in/*" ],
+   "icons": {
+      "128": "icon128.png",
+      "16": "icon16.png",
+      "48": "icon48.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoIjx2ylTbAZ07lkSVHh1NAhRyBUtjSo+S+l7h87dIWP9BxIH6Jb3N/Ig0HlxB/4wFTzcG57RMhIrWo9uozQ96Y+VZgcl0bHS+/Qm5FJRdQ+3qFwusFOC2FJoXUTJ+dKsZNKNazn/obGVmuSdc5jWJWQI6HaNB+xDDUO1HEa5tZMU6XfZ7rKUp4Tl6AbAdIc7wLZ7O5qNP6L/U1NVfZRoWEr/YKO+3z8GTqTvJsvV3DA9fYaMrc7RoBhug+wleIQzujie+QSRCMBD3GGmB4VMXN8BTHwPwiBg8k/E8TwaE+bAb+HnlftRN4gdGSknCq+Esc1KL/8m/G1aKWHwRP/vBwIDAQAB",
+   "manifest_version": 3,
+   "minimum_chrome_version": "116",
+   "name": "Mivaan Pilgrim Form",
+   "options_page": "options.html",
+   "permissions": [ "storage", "activeTab", "scripting", "unlimitedStorage", "alarms", "notifications", "tabs" ],
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "9.9.13"
+}

@@ -1,0 +1,1 @@
+import './mivaan-worker.js';

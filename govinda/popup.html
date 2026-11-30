@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mivaan Pilgrim Form</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <nav id="mivaanNav" style="padding:10px;border-bottom:1px solid #eadfce;display:flex;gap:8px;flex-wrap:wrap">
+    <a href="../popup.html">← Mivaan Main</a>
+    <button id="mivaanImport" type="button">Import Classic profiles</button>
+    <small>Copies saved Classic profiles into Advanced families. Later edits stay separate.</small>
+    <div id="mivaanImportStatus" role="status" aria-live="polite"></div>
+  </nav>
+  <script type="module" src="mivaan-integration.js"></script>
+  <div id="agree" hidden></div>
+  <div id="lockScreen" hidden></div>
+  <div id="app" hidden></div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

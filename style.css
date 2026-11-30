@@ -1,0 +1,340 @@
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body.popup{
+  width:420px;
+  height:auto;
+  max-height:450px;
+  min-height:0;
+  overflow:hidden;
+  display:block;
+  font-family:Calibri,Arial,sans-serif;
+  color:#17355f;
+  background:#fff5d9;
+}
+.hero{
+  position:relative;
+  height:138px;
+  overflow:hidden;
+  color:#fff;
+  background:
+    linear-gradient(180deg,rgba(0,31,63,.10) 0%,rgba(0,30,61,.34) 55%,rgba(0,24,54,.93) 100%),
+    url("header-bg.jpg") center 42%/cover no-repeat;
+  border:1px solid #d6a92f;
+  border-radius:0 0 24px 24px;
+  box-shadow:0 5px 18px #34200b45;
+}
+.hero:after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:84px;
+  background:linear-gradient(transparent,rgba(0,27,57,.92));
+  pointer-events:none
+}
+.hero-tools{position:absolute;z-index:5;right:12px;top:12px;display:flex;gap:8px}
+.round-tool{
+  width:43px;height:43px;border:0;border-radius:50%;
+  background:rgba(35,29,36,.76);color:#fff;font-size:23px;
+  box-shadow:0 3px 10px #0007;cursor:pointer
+}
+.hero-content{position:absolute;z-index:4;left:16px;right:16px;bottom:12px}
+.brand-row{display:flex;align-items:center;gap:12px}
+.brand-photo{
+  width:52px;height:52px;flex:0 0 52px;border-radius:50%;
+  background:url("mivaan-logo.jpg") center/cover no-repeat;
+  border:4px solid #ffd65a;
+  box-shadow:0 0 0 3px rgba(255,255,255,.8),0 4px 15px #0009
+}
+.brand-copy{min-width:0;text-shadow:0 2px 5px #000c}
+.brand-copy h1{
+  margin:0 0 5px;color:#fff1aa;
+  font:700 19px/1.02 Georgia,"Times New Roman",serif;
+  letter-spacing:-.35px
+}
+.devotional{
+  color:#fff;font:italic 12px/1.08 Georgia,"Times New Roman",serif;
+  font-weight:700
+}
+.ornament{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  margin:3px 42px 2px;color:#f4c23c
+}
+.ornament i{height:1px;flex:1;background:linear-gradient(90deg,transparent,#f4c23c)}
+.ornament b{font:700 23px Georgia,serif;color:#fff}
+.tagline{
+  text-align:center;font:700 10px/1.1 Georgia,"Times New Roman",serif;
+  color:#fff;white-space:nowrap;text-shadow:0 2px 4px #000b
+}
+.tagline em{font-style:normal;color:#f6c63f;padding:0 5px}
+
+.main-card{
+  position:relative;
+  margin:-1px 0 0;
+  padding:4px 9px 4px;
+  background:
+    radial-gradient(circle at 9% 12%,rgba(218,168,44,.16) 0 2px,transparent 3px),
+    radial-gradient(circle at 91% 12%,rgba(218,168,44,.13) 0 2px,transparent 3px),
+    linear-gradient(180deg,#fff9e8,#fff2cf);
+  border:1px solid #e6c35f;
+  border-radius:24px 24px 0 0;
+  box-shadow:0 -5px 17px #6f4a181c;
+}
+.main-card:before,.main-card:after{
+  content:"ॐ";position:absolute;top:10px;color:#e4bd55;opacity:.17;
+  font:700 44px Georgia,serif;pointer-events:none
+}
+.main-card:before{left:10px}.main-card:after{right:10px}
+.action{
+  position:relative;width:100%;height:55px;margin-top:5px;
+  border-radius:15px;padding:5px 38px 5px 61px;
+  display:flex;align-items:center;text-align:left;
+  font-family:Calibri,Arial,sans-serif;cursor:pointer;
+  transition:transform .12s,box-shadow .12s;
+  overflow:hidden
+}
+.action:after{
+  content:"";position:absolute;right:28px;bottom:-13px;width:100px;height:100px;
+  border:2px solid currentColor;border-radius:50%;opacity:.07;transform:rotate(28deg)
+}
+.action:active{transform:translateY(1px)}
+.action b{display:block;font-size:18px;font-family:Calibri,Arial,sans-serif;line-height:1.02;letter-spacing:.1px}
+.action small{display:block;font-size:11px;font-family:Calibri,Arial,sans-serif;font-weight:600;margin-top:1px;line-height:1.1}
+.action-icon{
+  position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  width:44px;height:41px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:"Segoe UI Symbol","Arial Unicode MS",Arial,sans-serif;font-weight:900;line-height:1
+}
+.icon-forward{font-size:22px;color:#ffe49a;border:3px solid #f5d26a;background:#6e1b13;letter-spacing:-8px;padding-right:7px}
+.icon-doc{font-size:19px;color:#fff;background:#1161b7;border:3px solid #d6eaff}
+.icon-profile{font-size:14px;color:#fff;background:#145a74;border:3px solid #c9e0e8;letter-spacing:-4px}
+.arrow{position:absolute;right:16px;font:400 39px/1 Georgia,serif}
+.primary{
+  color:#fff;border:2px solid #e6b83f;
+  background:linear-gradient(135deg,#8a2418,#b43a22);
+  box-shadow:0 4px 11px #7b241b45
+}
+.primary small{color:#fff7ec}.primary .arrow{color:#ffe28a}
+.secondary{
+  color:#163f67;border:2px solid #d6ae55;
+  background:linear-gradient(180deg,#fffaf0,#fff0d1)
+}
+.secondary small{color:#72502b}.secondary .arrow{color:#8a4a19}
+.settings{
+  color:#124e6a;border:2px solid #7fb0c7;
+  background:linear-gradient(180deg,#f5fbff,#e5f2f7)
+}
+.settings small{color:#416477}.settings .arrow{color:#14516e}
+.devotional-footer{
+  height:34px;display:flex;align-items:center;justify-content:center;gap:9px;
+  color:#8b2e1b;background:linear-gradient(180deg,#fff6d8,#ffe8ad);
+  border-top:1px solid #dfb64b;
+  font:italic 11px/1 Georgia,"Times New Roman",serif
+}
+.devotional-footer em{font-weight:700}
+.devotional-footer b{font-size:18px;font-style:normal}
+.devotional-footer span{color:#b26d0a;font-size:19px}
+.result{min-height:0;height:0;overflow:hidden;font-size:11px;text-align:center;font-weight:700}
+button{cursor:pointer}
+button:active{transform:translateY(1px)}
+
+
+/* Options page — devotional form design */
+body.options{
+  min-width:900px;
+  margin:0;
+  color:#6f351e;
+  background:
+    radial-gradient(circle at 88% 12%,rgba(222,180,67,.20) 0 85px,transparent 86px),
+    radial-gradient(circle at 95% 68%,rgba(222,180,67,.13) 0 120px,transparent 121px),
+    linear-gradient(135deg,#fff9eb 0%,#f8e9c5 48%,#fffaf0 100%);
+  font-family:"Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+}
+.options-header{
+  min-height:92px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:22px;
+  padding:12px 4.2%;
+  background:linear-gradient(180deg,#fffdf8,#fff8ec);
+  border-bottom:1px solid #e4bd62;
+  box-shadow:0 2px 10px rgba(108,65,25,.10);
+}
+.options-brand{display:flex;align-items:center;gap:14px}
+.options-brand-photo{
+  width:58px;height:58px;border-radius:50%;
+  background:url("mivaan-logo.jpg") center/cover no-repeat;
+  border:3px solid #dcae32;
+  box-shadow:0 0 0 2px #fff,0 3px 10px #7a431e45;
+  flex:0 0 58px
+}
+.options-brand h1{
+  margin:0 0 5px;color:#71331c;
+  font:700 29px/1 Georgia,"Times New Roman",serif
+}
+.options-devotional{
+  color:#8b4325;font:italic 16px/1 Georgia,"Times New Roman",serif;
+  font-weight:700
+}
+.options .toolbar{
+  background:transparent;border:0;padding:0;display:flex;gap:8px;
+  align-items:center;flex:0 0 auto
+}
+.options .toolbar input,.options .toolbar select{
+  width:180px;flex:0 0 180px;height:38px;
+  border:1px solid #d9c6a5;border-radius:9px;padding:0 12px;
+  color:#6a4027;background:#fffdf9;font:15px Georgia,serif;
+  cursor:pointer
+}
+.options .toolbar input:focus,.options .toolbar select:focus{
+  outline:none;border-color:#c7973c;box-shadow:0 0 0 3px #d6aa4520
+}
+.options .toolbar button,.options .backup button,.options .panelhead button{
+  border:1px solid #d8c7aa;background:#fffdf9;color:#5e3825;
+  border-radius:9px;padding:9px 14px;font:600 14px Calibri,Arial,sans-serif
+}
+.options .toolbar button:hover,.options .panelhead button:hover{
+  background:#fff4da;border-color:#c99636
+}
+.options .toolbar .save{
+  background:#bd5a1c;color:#fff;border-color:#bd5a1c;
+  box-shadow:0 2px 6px #8d421d35
+}
+.options .toolbar .danger{color:#a72d20}
+.options .notice{
+  max-width:1060px;margin:22px auto 12px;
+  background:#fff2bf;border:1px solid #efcf64;color:#754421;
+  padding:12px;border-radius:10px;font-size:13px;
+  box-shadow:0 2px 7px #8b5b2012
+}
+.options .panel{
+  max-width:1060px;margin:12px auto;
+  background:rgba(255,255,255,.92);
+  border:1px solid #e3c993;border-radius:13px;overflow:hidden;
+  box-shadow:0 3px 12px rgba(108,65,25,.09)
+}
+.options .panel h2{
+  color:#71351f;font:700 18px Georgia,"Times New Roman",serif;
+  margin:0;padding:16px 20px;
+  background:linear-gradient(90deg,#fffaf0,#fffdf8);
+  border-bottom:1px solid #ead8b8
+}
+.options .panel h2:before{content:"♟  ";color:#9a581d}
+.options .grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 42px;
+  padding:17px 68px
+}
+.options .grid label,.options .pilgrim-grid label{
+  color:#6f351f;font:600 15px Georgia,"Times New Roman",serif;
+  display:flex;flex-direction:column;gap:7px;margin-bottom:11px
+}
+.options .grid label:before{
+  content:"";display:inline-block
+}
+.options .grid input,.options .pilgrim-grid input,.options .pilgrim-grid select{
+  height:39px;border:1px solid #d8d8d8;border-radius:9px;
+  padding:0 12px;font:13px "Segoe UI",Arial,sans-serif;
+  color:#555;background:#fff
+}
+.options .grid input:focus,.options .pilgrim-grid input:focus,.options .pilgrim-grid select:focus{
+  outline:none;border-color:#c7973c;box-shadow:0 0 0 3px #d6aa4520
+}
+.options .panelhead{
+  min-height:58px;padding:0 18px;
+  border-bottom:1px solid #ead8b8
+}
+.options .panelhead h2{flex:1;border:0;padding-left:2px;background:transparent}
+.options .panelhead h2:before{content:"♟ ♟  ";color:#9a581d}
+.options .panelhead button{
+  color:#8a4a13;border-color:#d99f31;background:#fffdf8
+}
+.options .pilgrim{
+  margin:10px 14px 0;padding:0 16px 16px;
+  border:1px solid #ead8b8;border-radius:10px;
+  background:linear-gradient(180deg,#fff9e8,#fffdf8)
+}
+.options .pilgrim-title{
+  margin:0 -16px 12px;padding:11px 16px;
+  background:#fff3d3;color:#6f351f;
+  font:700 15px Georgia,"Times New Roman",serif;
+  border-bottom:1px solid #ead8b8;
+  display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.options .remove-pilgrim{
+  flex:0 0 auto;padding:6px 12px;border:1px solid #d99f31;border-radius:6px;
+  background:#fffdf8;color:#8a4a13;font:700 12px Calibri,Arial,sans-serif;
+  cursor:pointer;line-height:1.1
+}
+.options .remove-pilgrim:hover:not(:disabled){background:#fff0cf}
+.options .remove-pilgrim:disabled{opacity:.45;cursor:not-allowed}
+
+.options .pilgrim-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:0 42px;
+  padding:0 16px
+}
+.options .pilgrim-grid .full{grid-column:1/-1}
+.options .backup{max-width:1060px;margin:12px auto;display:flex;gap:8px}
+.options .footnote{max-width:1060px;margin:10px auto;font:11px "Segoe UI",Arial,sans-serif;color:#876f60}
+@media(max-width:700px){
+  .options-header{padding:12px 18px}
+  .options-brand h1{font-size:24px}
+  .options .grid{padding:15px 30px}
+}
+
+.select-wrap{display:none!important}
+
+.options .backup .save-bottom{
+  background:#bd5a1c;color:#fff;border-color:#bd5a1c;
+  box-shadow:0 2px 6px #8d421d35;
+  font:700 15px Calibri,Arial,sans-serif;
+  padding:9px 20px;
+}
+
+/* Options page typography */
+body.options, body.options input, body.options select, body.options button, body.options label { font-family: Calibri, Arial, sans-serif !important; }
+#profileName { min-width: 150px; }
+#profileNameEdit { min-width: 140px; }
+/* Mivaan 5.1 Profile Studio */
+.options .version{font:600 13px/1 sans-serif;background:#f8e4ae;color:#744725;border-radius:12px;padding:4px 7px;vertical-align:middle}
+.options .inlinebutton{border:1px solid #b77433;background:#fff9e9;border-radius:8px;color:#744015;padding:6px 11px;font-weight:700;cursor:pointer}
+.options .panel-help{margin:8px 20px 14px;color:#77614b;font:13px/1.5 'Segoe UI',Arial,sans-serif}
+.options .profile-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;padding:5px 18px 19px}
+.options .profile-tile{border:1px solid #dbc9a0;background:#fffaf0;color:#583a26;border-radius:11px;padding:14px;min-height:75px;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.options .profile-tile.active{outline:3px solid #bb762c;border-color:#92551b;background:#fff0c2}
+.options .profile-tile b,.options .profile-tile span{display:block}.options .profile-tile b{font-size:15px}.options .profile-tile span{font-size:12px;margin-top:8px;color:#886849}
+.options .grid select{height:39px;border:1px solid #d8d8d8;border-radius:9px;padding:0 12px;background:white}
+.options .import-body{padding:12px 22px 22px;font:14px/1.6 'Segoe UI',Arial,sans-serif;color:#5b4936}
+.options .drop-zone{min-height:88px;border:2px dashed #c99f62;border-radius:12px;background:#fffaf0;display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0;padding:16px}
+.options .drop-zone.drag-over{border-color:#b44925;background:#ffecba}
+.options .drop-zone button,.options .import-actions button,.options .backup button{border:1px solid #b88448;border-radius:8px;padding:10px 16px;background:#fffaf0;color:#693e22;font-weight:700;cursor:pointer}
+.options .import-actions{display:flex;gap:13px;align-items:flex-end;flex-wrap:wrap}
+.options .import-actions label{display:flex;flex-direction:column;font-size:12px;font-weight:700;gap:3px}
+.options .import-actions select{padding:10px;border:1px solid #c8af88;border-radius:8px;background:white;max-width:340px}
+.options .import-actions button.save{background:#a54721;color:#fff}
+.options .import-actions button:disabled{opacity:.5;cursor:default}
+#importStatus{margin:12px 0;color:#285c37;font-weight:600}#importStatus.error{color:#a23025}
+.options .import-preview{max-height:340px;overflow:auto}.options .import-preview table{width:100%;border-collapse:collapse;min-width:580px}
+.options .import-preview td,.options .import-preview th{padding:8px;border:1px solid #e5d7c7;text-align:left;vertical-align:top}
+.options .import-preview th{background:#f8e8c7}.options .import-tip{font-size:12px;color:#706557}
+.options .panelhead{display:flex;align-items:center}
+.options .backup{flex-wrap:wrap}.options .backup .save-bottom{margin-left:auto}
+@media(max-width:750px){.options .grid,.options .pilgrim-grid{grid-template-columns:1fr;gap:0;padding:14px}.options .toolbar{gap:7px}.options .profile-tiles{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+
+.popup .quick-tools{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:2px 3px 8px;color:#78501d;font:700 11px Calibri,Arial,sans-serif}
+.popup .quick-tools button{border:1px solid #b8864e;border-radius:7px;background:#fff8e7;padding:6px 9px;color:#73461c;font:700 11px Calibri,Arial,sans-serif;cursor:pointer}
+.popup .result{white-space:normal;line-height:1.3}
+
+/* Unified Mivaan additional fields */
+.options .mivaan-extras{margin:9px 0 12px;border:1px solid #d7bf94;background:#fffdf8;padding:10px;border-radius:10px}
+.options .mivaan-extras summary{font-weight:700;color:#7c4c23;cursor:pointer}
+.options .mivaan-extras .pilgrim-grid{margin:13px 0 8px}
+.options .mivaan-attachments{margin:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.options .mivaan-attachments label{display:flex;flex-direction:column;font-size:13px}
+.options .mivaan-attachments input{width:100%;font-size:11px}
+.options .mivaan-attachments small{color:#526249}
+
+.live-errors{margin:8px 0;padding:9px 12px;border:1px solid #e5a29b;background:#fff1f0;color:#a1281c;border-radius:10px;font:600 13px/1.4 'Segoe UI',system-ui,sans-serif}
+.live-errors div+div{margin-top:4px}
+.options input.bad,.options select.bad{border-color:#d93025!important;background:#fff1f0!important;box-shadow:0 0 0 2px #f6c9c4}
+
+.field-err{display:block;margin-top:4px;color:#c62828;font:700 12px/1.3 'Segoe UI',system-ui,sans-serif}
