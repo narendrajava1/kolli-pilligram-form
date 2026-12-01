@@ -182,9 +182,14 @@ export async function parseImportFile(file){
    if(!profiles.length)throw Error('The Advanced backup contains no families to import.');
    return {profiles,warnings:[],format:'Advanced JSON (converted to unified Kolli)'};
   }
-  if(!Array.isArray(source?.profiles)||!source.profiles.length)throw Error('This is not an Kolli/Classic JSON backup with profiles.');
-  const profiles=source.profiles.slice(0,250).map(cleanProfile);
-  return {profiles,warnings:source.profiles.length>250?['Only 250 profiles were imported.']:[],format:'Kolli JSON'};
+  let importedProfiles=null;
+  if(Array.isArray(source?.profiles)&&source.profiles.length) importedProfiles=source.profiles;
+  else if(source?.profile&&typeof source.profile==='object') importedProfiles=[source.profile];
+  else if(Array.isArray(source)&&source.length) importedProfiles=source;
+  else if(Array.isArray(source?.data?.profiles)&&source.data.profiles.length) importedProfiles=source.data.profiles;
+  else throw Error('This is not a supported Kolli/Classic JSON backup with profiles.');
+  const profiles=importedProfiles.slice(0,250).map(cleanProfile);
+  return {profiles,warnings:importedProfiles.length>250?['Only 250 profiles were imported.']:[],format:source?.format==='Kolli Profile'?'Individual Kolli Profile':'Kolli JSON'};
  }
  if(ext==='xlsx')return {...groupObjects(rowsToObjects(await xlsxRows(await file.arrayBuffer()))),format:'Excel XLSX'};
  if(!['txt','csv','tsv'].includes(ext))throw Error('Supported files: .txt, .csv, .tsv, .xlsx and Kolli .json.');
