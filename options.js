@@ -216,11 +216,19 @@ $('new').onclick=()=>{
 };
 
 $('duplicate').onclick=()=>{
+  const dialog=$('duplicateDialog');
+  $('duplicateServiceType').value=data.profiles[data.selected]?.serviceType||'darshan';
+  if(typeof dialog.showModal==='function')dialog.showModal();
+};
+$('confirmDuplicate').onclick=async()=>{
   current();
   const copy=JSON.parse(JSON.stringify(data.profiles[data.selected]));
-  copy.name=(copy.name||`Profile ${data.selected+1}`)+' Copy';
+  const target=$('duplicateServiceType').value;
+  copy.name=(copy.name||`Profile ${data.selected+1}`)+` - ${SVC[serviceMode(target)]||target}`;
+  copy.serviceType=target;
   data.profiles.push(copy);
   data.selected=data.profiles.length-1;
+  await chrome.storage.local.set(data);
   render();
 };
 

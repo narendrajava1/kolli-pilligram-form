@@ -318,6 +318,9 @@ body.options, body.options input, body.options select, body.options button, body
 .options .import-preview th{background:#f8e8c7}.options .import-tip{font-size:12px;color:#706557}
 .options .panelhead{display:flex;align-items:center}
 .options .backup{flex-wrap:wrap}.options .backup .save-bottom{margin-left:auto}
+.options dialog{border:1px solid #d5b681;border-radius:12px;padding:18px;background:#fffdf7;color:#3d2d20;box-shadow:0 18px 50px rgba(62,39,18,.24)}
+.options dialog::backdrop{background:rgba(45,31,20,.35)}
+.options dialog h2{margin:0 0 8px}.options dialog p{margin:0 0 12px}.options dialog label{display:grid;gap:6px}.options dialog select{border:1px solid #cbb993;border-radius:8px;padding:8px}.options .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.options .dialog-actions button{border:1px solid #b88448;border-radius:8px;padding:8px 14px;background:#fffaf0;font-weight:700}.options .dialog-actions .save{background:#a54721;border-color:#a54721;color:#fff}
 @media(max-width:750px){.options .grid,.options .pilgrim-grid{grid-template-columns:1fr;gap:0;padding:14px}.options .toolbar{gap:7px}.options .profile-tiles{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 
 .popup .quick-tools{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:2px 3px 8px;color:#78501d;font:700 11px Calibri,Arial,sans-serif}
