@@ -1,6 +1,6 @@
 import {parseImportFile,mergeImported,serviceMode} from './importer.js';
-const capacity=mode=>({darshan:6,srivani:4,arjitha:4,accommodation:2,pld:2,agp:2,seva:1,group:15}[mode]||6);
-const SVC={darshan:'Darshan / Special Entry',srivani:'Srivani',arjitha:'Arjitha / Virtual Seva',accommodation:'Accommodation',pld:'Senior Citizen',agp:'Angapradakshinam',seva:'Srivari Seva',group:'Group Srivari Seva'};
+const capacity=mode=>({darshan:6,spat:6,srivani:4,arjitha:4,accommodation:2,pld:2,agp:2,seva:1,group:15}[mode]||6);
+const SVC={darshan:'Darshan / Special Entry',spat:'Special Entry Darshan (Sri PAT)',srivani:'Srivani',arjitha:'Arjitha / Virtual Seva',accommodation:'Accommodation',pld:'Senior Citizen',agp:'Angapradakshinam',seva:'Srivari Seva',group:'Group Srivari Seva'};
 const blank=()=>({name:'',age:'',gender:'',idType:'Aadhaar Card',idNumber:''});
 let data={profiles:[],selected:0};
 const $=id=>document.getElementById(id);
@@ -59,8 +59,49 @@ function render(){
   $('state').value=p.state||'';
   $('country').value=p.country||'';
   $('pin').value=p.pin||'';
+  const ab=p.autoBook||{};
+  $('autoDate').value=ab.date||'';
+  $('autoTemple').value=ab.temple||'';
+  $('autoSeva').value=ab.seva||'';
+  $('autoState').value=ab.sevaState||'';
+  $('autoSevaLocation').value=ab.sevaLocation||'';
+  $('autoSevaName').value=ab.sevaName||'';
+  $('autoSevaType').value=ab.sevaType||'';
+  const autoType=serviceMode(p.serviceType);
+  if(window.KolliAutoOptions){
+    window.KolliAutoOptions.fillTimes($('autoTime'),autoType,ab.time||'');
+    window.KolliAutoOptions.fillLocations($('autoLocation'),ab.location||'',autoType==='agp'?'agp':'accommodation');
+    window.KolliAutoOptions.fillCheckIns($('autoLocation'),$('autoCheckIn'),ab.checkIn||'');
+    window.KolliAutoOptions.fillRooms($('autoLocation'),$('autoRoom'),ab.room||'');
+  }else{
+    const timeSel=$('autoTime');
+    if(timeSel){
+      timeSel.replaceChildren();
+      const addTime=(value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;timeSel.append(o);};
+      addTime('','First available');
+      if(ab.time)addTime(ab.time,ab.time);
+      timeSel.value=ab.time||'';
+    }
+    $('autoLocation').value=ab.location||'';
+    $('autoCheckIn').value=ab.checkIn||'';
+    $('autoRoom').value=ab.room||'';
+  }
+  $('autoPickFirst').checked=ab.pickFirst!==false;
+  $('autoAcceptTerms').checked=!!ab.acceptTerms;
+  const accType=autoType==='accommodation';
+  $('autoTimeWrap').hidden=autoType==='accommodation'||autoType==='seva'||autoType==='group';
+  $('autoLocationWrap').hidden=!(accType||autoType==='agp');
+  $('autoCheckInWrap').hidden=!accType;
+  $('autoRoomWrap').hidden=!accType;
+  $('autoTempleWrap').hidden=autoType!=='arjitha';
+  $('autoSevaWrap').hidden=autoType!=='arjitha';
+  $('autoStateWrap').hidden=!(autoType==='seva'||autoType==='group');
+  $('autoSevaLocationWrap').hidden=!(autoType==='seva'||autoType==='group');
+  $('autoSevaNameWrap').hidden=!(autoType==='seva'||autoType==='group');
+  $('autoSevaTypeWrap').hidden=!(autoType==='seva'||autoType==='group');
   renderTiles();
-  $('count').textContent=p.pilgrims?.length||0; $('maxCount').textContent=capacity(p.serviceType);
+  $('count').textContent=p.pilgrims?.length||0;
+  $('maxCount').textContent=capacity(p.serviceType);
   $('pilgrims').innerHTML=(p.pilgrims||[]).map((g,i)=>`<div class="pilgrim"><div class="pilgrim-title"><span>Pilgrim ${i+1}</span><button type="button" class="remove-pilgrim" data-remove="${i}" ${((p.pilgrims||[]).length<=1)?'disabled':''}>Remove</button></div><div class="pilgrim-grid"><label>Full name<input data-i="${i}" data-k="name" value="${esc(g.name)}"></label><label>Age<input data-i="${i}" data-k="age" value="${esc(g.age)}"></label><label>Gender<select data-i="${i}" data-k="gender"><option value="">—</option><option ${g.gender==='Male'?'selected':''}>Male</option><option ${g.gender==='Female'?'selected':''}>Female</option><option ${g.gender==='Transgender'?'selected':''}>Transgender</option></select></label><label>Photo ID proof<select data-i="${i}" data-k="idType"><option ${g.idType==='Aadhaar Card'?'selected':''}>Aadhaar Card</option><option ${g.idType==='Passport'?'selected':''}>Passport</option><option ${g.idType==='Driving Licence'?'selected':''}>Driving Licence</option><option ${g.idType==='Voter ID'?'selected':''}>Voter ID</option></select></label><label class="full">Photo ID number<input data-i="${i}" data-k="idNumber" value="${esc(g.idNumber)}"></label></div>${serviceExtras(g,i,p.serviceType)}<button type="button" class="add-pilgrim-after" data-add-after="${i}">+ Add pilgrim</button></div>`).join('');
   try{showLive();}catch{}
 }
@@ -76,6 +117,7 @@ function current(){
   p.state=$('state').value.trim();
   p.country=$('country').value.trim();
   p.pin=$('pin').value.trim();
+  p.autoBook={date:$('autoDate').value,time:$('autoTime').value.trim(),location:$('autoLocation').value.trim(),checkIn:$('autoCheckIn').value.trim(),room:$('autoRoom').value.trim(),temple:$('autoTemple').value.trim(),seva:$('autoSeva').value.trim(),sevaState:$('autoState').value.trim(),sevaLocation:$('autoSevaLocation').value.trim(),sevaName:$('autoSevaName').value.trim(),sevaType:$('autoSevaType').value.trim(),pickFirst:$('autoPickFirst').checked,acceptTerms:$('autoAcceptTerms').checked};
   if(!Array.isArray(p.pilgrims)) p.pilgrims=[blank()];
   document.querySelectorAll('#pilgrims [data-i][data-k]').forEach(e=>{
     const i=Number(e.dataset.i);
@@ -287,7 +329,7 @@ $('pilgrims').addEventListener('click',e=>{
 });
 
 function renderTiles(){
- $('profileTiles').innerHTML=data.profiles.map((p,i)=>`<button type="button" data-profile="${i}" class="profile-tile ${i===data.selected?'active':''}"><b>${esc(p.name||`Profile ${i+1}`)}</b><span>${esc(SVC[serviceMode(p.serviceType)]||'')} · ${(p.pilgrims||[]).filter(x=>x.name||x.idNumber).length} pilgrims</span></button>`).join('');
+ $('profileTiles').innerHTML=data.profiles.map((p,i)=>`<button type="button" data-profile="${i}" class="profile-tile ${i===data.selected?'active':''}"><b>${esc(p.name||`Profile ${i+1}`)}</b><span>${esc(SVC[serviceMode(p.serviceType)]||'')} · ${(p.pilgrims||[]).filter(x=>String(x?.name||'').trim()&&String(x?.age||'').trim()&&String(x?.gender||'').trim()).length} pilgrims</span></button>`).join('');
 }
 $('profileTiles').addEventListener('click',e=>{
  const tile=e.target.closest('[data-profile]');if(!tile)return;
@@ -381,6 +423,22 @@ $('applyImport').onclick=async()=>{
 };
 init();
 
+$('autoLocation').addEventListener('change',()=>{
+ if(!window.KolliAutoOptions)return;
+ if($('serviceType').value==='agp')return;
+ const a=window.KolliAutoOptions,cur=$('autoCheckIn').value,ok=a.checkInsFor($('autoLocation').value).some(v=>v.trim().toLowerCase()===cur.trim().toLowerCase());
+ a.fillCheckIns($('autoLocation'),$('autoCheckIn'),ok?cur:'');
+ a.fillRooms($('autoLocation'),$('autoRoom'),$('autoRoom').value,false);
+});
+$('autoRoom').addEventListener('change',()=>{
+ if(!window.KolliAutoOptions||$('serviceType').value==='agp'||$('autoLocation').value||!$('autoRoom').value)return;
+ const a=window.KolliAutoOptions,target=a.locationForRoom($('autoRoom').value);
+ if(!target)return;
+ a.fillLocations($('autoLocation'),target,'accommodation');
+ a.fillRooms($('autoLocation'),$('autoRoom'),$('autoRoom').value,false);
+ const cur=$('autoCheckIn').value,ok=a.checkInsFor($('autoLocation').value).some(v=>v.trim().toLowerCase()===cur.trim().toLowerCase());
+ a.fillCheckIns($('autoLocation'),$('autoCheckIn'),ok?cur:'');
+});
 document.addEventListener('input',e=>{if(e.target&&e.target.matches('input:not([type=file]),select'))showLive();});
 document.addEventListener('change',e=>{if(e.target&&e.target.matches('input:not([type=file]),select'))showLive();});
 

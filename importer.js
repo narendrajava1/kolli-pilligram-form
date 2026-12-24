@@ -14,13 +14,14 @@ const FIELDS = {
   pin: ['pin','pincode','postalcode','zipcode','zip'],
   gothram: ['gothram','gotram']
 };
-const maxPeople=mode=>({darshan:6,srivani:4,arjitha:4,accommodation:2,pld:2,agp:2,seva:1,group:15}[mode]||6);
+const maxPeople=mode=>({darshan:6,spat:6,srivani:4,arjitha:4,accommodation:2,pld:2,agp:2,seva:1,group:15}[mode]||6);
 const norm = s => String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const txt = (v,n=250) => String(v??'').trim().slice(0,n);
 function fieldFor(label){const n=norm(label);return Object.keys(FIELDS).find(k=>FIELDS[k].includes(n))||null;}
 function blank(){return {name:'',age:'',gender:'',idType:'Aadhaar Card',idNumber:''};}
 const SERVICE = {
  darshan:'darshan', general:'darshan', specialentry:'darshan', specialentrydarshan:'darshan', free:'darshan', sed:'darshan',
+ spat:'spat', sripat:'spat', sripatdarshan:'spat', specialentrydarshansripat:'spat', tiruchanoor:'spat',
  srivani:'srivani', srivanidarshan:'srivani',
  arjitha:'arjitha', arjithaseva:'arjitha', virtualseva:'arjitha', sevaelectronicdip:'arjitha',
  accommodation:'accommodation', rooms:'accommodation',
@@ -39,7 +40,11 @@ export function cleanProfile(p,idx=0){
   for(const k of ['photo','document'])if(g?.[k]?.dataUrl?.startsWith('data:') && g[k].dataUrl.length<1450000)record[k]={name:txt(g[k].name,120),type:txt(g[k].type,80),dataUrl:g[k].dataUrl};
   return record;
  });
- return {name,serviceType,email:txt(p?.email,180),mobile:txt(p?.mobile,25),city:txt(p?.city,90),state:txt(p?.state,90),country:txt(p?.country||'India',90),pin:txt(p?.pin??p?.pincode,20),gothram:txt(p?.gothram,90),pilgrims:pilgrims.length?pilgrims:[{name:'',age:'',gender:'',idType:'Aadhaar Card',idNumber:''}]};
+ const out={name,serviceType,email:txt(p?.email,180),mobile:txt(p?.mobile,25),city:txt(p?.city,90),state:txt(p?.state,90),country:txt(p?.country||'India',90),pin:txt(p?.pin??p?.pincode,20),gothram:txt(p?.gothram,90),pilgrims:pilgrims.length?pilgrims:[{name:'',age:'',gender:'',idType:'Aadhaar Card',idNumber:''}]};
+ if(p?.autoBook&&typeof p.autoBook==='object'){
+  out.autoBook={date:/^\d{4}-\d{2}-\d{2}$/.test(String(p.autoBook.date||''))?String(p.autoBook.date):'',time:txt(p.autoBook.time,60),location:txt(p.autoBook.location,80),checkIn:txt(p.autoBook.checkIn,80),room:txt(p.autoBook.room,140),temple:txt(p.autoBook.temple,100),seva:txt(p.autoBook.seva,100),sevaState:txt(p.autoBook.sevaState,80),sevaLocation:txt(p.autoBook.sevaLocation,100),sevaName:txt(p.autoBook.sevaName,120),sevaType:txt(p.autoBook.sevaType,120),pickFirst:p.autoBook.pickFirst!==false,acceptTerms:!!p.autoBook.acceptTerms};
+ }
+ return out;
 }
 function isBlankRow(row){return row.every(v=>!txt(v));}
 function parseCSV(str,separator){
