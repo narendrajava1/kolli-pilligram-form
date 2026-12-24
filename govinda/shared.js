@@ -19,6 +19,7 @@ export const isTtdUrl = (url) => {
 // Most-used first: this is the order of the popup's Booking type list.
 export const MODES = {
   darshan: { max: 6 },
+  spat: { max: 6 },
   // Arjitha / Virtual Seva: the booking site shows (persons per ticket) x (01 or 02 tickets) rows, so up to 2 x 2 = 4;
   // Seva Electronic DIP offers 01 or 02 persons, which the page's own row count (fewRows) reports.
   arjitha: { max: 4 },
@@ -33,7 +34,7 @@ export const MODES = {
   group: { max: 15 },
 };
 // Ticket bookings (not Srivari Seva volunteering): one booking contact, and children under 12 need no ticket.
-export const TICKET_MODES = ['darshan', 'srivani', 'arjitha', 'accommodation'];
+export const TICKET_MODES = ['darshan', 'spat', 'srivani', 'arjitha', 'accommodation'];
 // Bookings whose General Details take one booking contact (every type except Srivari Seva volunteering).
 export const CONTACT_MODES = [...TICKET_MODES, 'pld', 'agp'];
 export const GENDERS = ['Male', 'Female', 'Transgender'];
@@ -165,8 +166,14 @@ export function pageMode(url, current) {
   if (!isTtdUrl(url)) return null;
   const u = new URL(url);
   const p = u.pathname;
-  if (p === '/pilgrim-details') return u.searchParams.get('from') === 'sed' ? 'darshan' : null;
-  if (p.startsWith('/spat/')) return 'darshan'; // Tiruchanoor Special Entry Darshan: the same form
+  if (p === '/pilgrim-details') {
+    const from = u.searchParams.get('from');
+    if (from === 'sed' || from === 'spat') return current === 'spat' ? 'spat' : 'darshan';
+    return null;
+  }
+  if (p === '/slot-booking' || p === '/slot-booking/') return current === 'spat' ? 'spat' : 'darshan'; // Special Entry Darshan slot page
+  if (p.startsWith('/spat/')) return current === 'darshan' || current === 'spat' ? current : 'spat'; // Sri PAT Special Entry Darshan
+  if (p.startsWith('/ssdpat/')) return current === 'spat' ? 'spat' : 'darshan';
   if (/^\/(arjitha-seva|virtual-seva|seva-dip)\//.test(p)) return 'arjitha';
   if (p.startsWith('/accommodation/')) return 'accommodation';
   if (p.startsWith('/pld/')) return 'pld';

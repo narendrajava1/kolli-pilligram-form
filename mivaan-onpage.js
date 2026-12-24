@@ -13,7 +13,7 @@
  const identity=el=>{if(!nodeIds.has(el))nodeIds.set(el,++serial);return nodeIds.get(el);};
  const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>4&&r.height>4&&s.display!=='none'&&s.visibility!=='hidden'&&!el.disabled;};
  const read=el=>String(el.innerText||el.textContent||el.value||el.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim().toLowerCase();
- const buttonPattern=/^(?:continue|continue booking|continue to booking|continue to review|continue and proceed|confirm and continue|proceed|proceed further|proceed to next|proceed to next step|proceed to review|next|next step|go to next|review|review details|continue to next step|continue to checkout|checkout|proceed to checkout|continue to payment|go to payment|proceed to payment|proceed payment|payment options|proceed for payment|submit|submit details|submit booking|submit booking details|submit and continue|submit & continue|submit and proceed|submit & proceed|pay now(?:\s*.*)?|pay now (?:and|&) (?:continue|proceed)|pay (?:and|&) (?:continue|proceed)|pay amount|pay online|proceed to pay(?: now)?|make payment)$/;
+ const buttonPattern=/^(?:continue|continue booking|continue to booking|continue to review|continue and proceed|confirm and continue|proceed|proceed further|proceed to next|proceed to next step|proceed to review|next|next step|go to next|review|review details|continue to next step|continue to checkout|checkout|proceed to checkout|continue to payment|go to payment|proceed to payment|proceed payment|payment options|proceed for payment|submit|submit details|submit booking|submit booking details|submit and continue|submit & continue|submit and proceed|submit & proceed|pay now(?:\s*.*)?|book now(?:\s*.*)?|pay now (?:and|&) (?:continue|proceed)|pay (?:and|&) (?:continue|proceed)|pay amount|pay online|proceed to pay(?: now)?|make payment)$/;
  const signature=()=>{
   const buttons=[...document.querySelectorAll('button,input[type="button"],input[type="submit"],a[href],[role="button"]')]
     .filter(visible).filter(el=>buttonPattern.test(read(el)))
@@ -34,8 +34,8 @@
   if(Date.now()-lastTry<500){clearTimeout(timer);timer=setTimeout(()=>resume(force),520);return;}
   last=next;lastTry=Date.now();busy=true;
   try{const r=await chrome.runtime.sendMessage({type:'Kolli_RESUME'});notice(r?.action,r?.message||'');if(r?.action==='stop')stop();
-   // A page that renders once and then sits still raises no further DOM events, so re-check shortly while Continue is still pending.
-   else if((r?.action==='hold'&&/waiting|duplicate|processing|navigated|checking/i.test(r?.message||''))||r?.action==='manual'||r?.action==='submit'||r?.action==='retry'){clearTimeout(timer);timer=setTimeout(()=>resume(true),1000);}}
+   // A page that renders once and then sits still raises no further DOM events, so re-check shortly while an action is pending.
+   else if(['hold','manual','submit','retry','continue','clicked','dropdown'].includes(r?.action)){clearTimeout(timer);timer=setTimeout(()=>resume(true),900);}}
   catch{stop();}finally{busy=false;}
  };
  const onRoute=()=>{clearTimeout(timer);timer=setTimeout(()=>resume(true),150);};
@@ -52,6 +52,8 @@
   window.addEventListener('popstate',onRoute);window.addEventListener('hashchange',onRoute);
   document.addEventListener('input',inputChange,true);document.addEventListener('change',inputChange,true);
   setTimeout(()=>{if(Date.now()>expires)stop();},181000);
+  // Start the resume loop even if this page (or the autofill on it) causes no DOM mutation.
+  clearTimeout(timer);timer=setTimeout(()=>resume(true),300);
  });
  // In addition to tabs.onUpdated, this notifies the worker when a newly loaded
  // page is actually ready for form progression (including React hydration).
